@@ -43,7 +43,7 @@ A lightweight, production-ready SaaS starter kit built with **Next.js 16**, **Ty
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/MunibAhmad-dev/next-starter-kit
+git clone https://github.com/swanbo-com/boilerplate
 cd starter-kit
 ```
 
