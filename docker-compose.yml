@@ -8,6 +8,18 @@ services:
     environment:
       DATABASE_URL: postgres://lago:lago@db:5432/lago
       REDIS_URL: redis://redis:6379
+    depends_on:
+      - db
+      - redis
+
+  strapi:
+    image: strapi/strapi
+    ports:
+      - "1337:1337"
+    environment:
+      DATABASE_CLIENT: sqlite
+    volumes:
+      - ./strapi:/srv/app
 
   db:
     image: postgres:14
@@ -18,3 +30,8 @@ services:
 
   redis:
     image: redis:7
+
+
+
+
+
