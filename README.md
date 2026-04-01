@@ -182,6 +182,16 @@ npm run dev
 
 ## 🧬 Core Modules
 
+### 🎨 UI Components (shadcn/ui)
+> Pre-configured with Tailwind CSS v4 and standard Radix UI.
+
+The boilerplate includes a comprehensive set of premium, accessible UI components built with **shadcn/ui** and **Radix UI**, styled with Tailwind CSS v4.
+
+- **20+ pre-built components** available in `src/components/ui/` (Buttons, Inputs, Dialogs, Dropdowns, Forms, etc.)
+- **Responsive Sidebar** (`<Sidebar />`) with mobile sheet support and tooltips.
+- **Toast Notifications** pre-configured via `sonner` (use by adding `<Toaster />` to your root layout).
+- **Extensible**: Add more components anytime using the standard CLI: `npx shadcn@latest add [component-name]`
+
 ### 🔐 Authentication (Clerk)
 > Enabled by default. Disable via `npm run setup` if not needed.
 
