@@ -1,27 +1,31 @@
 # 🚀 Clean Modular SaaS Starter Kit
 
-A lightweight, production-ready SaaS starter kit built with **Next.js 16**, **TypeScript**, **Clerk**, **Resend**, **shadcn/ui**, and **Lago** billing.
+A lightweight, production-ready SaaS starter kit built with **Next.js 16**, **TypeScript**, **shadcn/ui**, and a **modular feature-flag system**.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.1.7-black?style=flat-square&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.x-38B2AC?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
-[![Clerk](https://img.shields.io/badge/Auth-Clerk-6C47FF?style=flat-square&logo=clerk)](https://clerk.com/)
-[![Resend](https://img.shields.io/badge/Email-Resend-000000?style=flat-square&logo=resend)](https://resend.com/)
-[![Lago](https://img.shields.io/badge/Billing-Lago-00D1FF?style=flat-square&logo=lago)](https://getlago.com/)
 
 ---
 
 ## ✨ Features
 
 - **⚡ Next.js 16 (App Router)**: Fast, modern, and scalable architecture.
-- **🔐 Clerk Authentication**: Pre-configured secure login, signup, and user management.
-- **📧 Resend Emails**: Simple transactional email integration.
 - **🎨 shadcn/ui + Tailwind CSS**: Clean, accessible, and premium UI components.
-- **📦 Modular Architecture**: Designed for reusability and easy extension.
-- **💳 Lago Billing**: Usage-based billing system ready for integration.
-- **🧠 Strapi CMS**: Headless CMS support for content management.
+- **📦 Modular Architecture**: Drop-in features as modules, not core dependencies.
+- **🧩 Feature Flags**: Enable/disable features at setup time — disabled features are never loaded.
 - **🔍 Smart Dev Loop**: Automatic dependency check on startup.
-- **🧩 Interactive Setup**: Choose your features on first run.
+- **🐳 Docker Ready**: Multi-stage builds, health checks, and service orchestration.
+- **🗄️ Prisma ORM**: Type-safe database access with PostgreSQL.
+
+### Optional Modules (toggle via `npm run setup`)
+
+| Module | Provider | Default |
+|--------|----------|---------|
+| 🔐 Authentication | [Clerk](https://clerk.com/) | ✅ Enabled |
+| 📧 Email | [Resend](https://resend.com/) | ✅ Enabled |
+| 💳 Billing | [Lago](https://getlago.com/) | ❌ Disabled |
+| 🧠 CMS | [Strapi](https://strapi.io/) | ❌ Disabled |
 
 ---
 
@@ -33,37 +37,118 @@ git clone https://github.com/swanbo-com/boilerplate
 cd boilerplate
 ```
 
-### 2. Interactive Setup
-Run the setup script to choose which features you want to enable (Auth, Billing, CMS):
-```bash
-npm run setup
-```
-
-### 3. Install dependencies
+### 2. Install dependencies
 ```bash
 npm install
 ```
 
+### 3. Interactive Setup
+Choose which features to enable:
+```bash
+npm run setup
+```
+
+This creates a `features.json` file that controls which modules are active.
+Disabled features are **completely excluded** — no imports, no renders, no API routes.
+
 ### 4. Environment Setup
-Copy the example environment file and add your keys:
 ```bash
 cp .env.example .env
 ```
 
-Required keys:
-- **Clerk**: Authentication and user management.
-- **Resend**: Transactional emails.
-- **Lago**: Billing (optional).
-- **Strapi**: CMS (optional).
+Add keys for your enabled features:
+- **Auth**: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`
+- **Email**: `RESEND_API_KEY`
+- **Billing**: `LAGO_API_KEY`, `LAGO_URL`
+- **CMS**: `NEXT_PUBLIC_STRAPI_URL`
 
-### 5. Run Locally
+### 5. Database Setup (optional)
+```bash
+npm run db:generate   # Generate Prisma client
+npm run db:push       # Push schema to database
+```
+
+### 6. Run Locally
 ```bash
 npm run dev
 ```
+
 > [!NOTE]
-> `npm run dev` will automatically check for outdated packages before starting the server.
+> `npm run dev` automatically checks for outdated packages (throttled to every 4 hours) and cleans stale lock files before starting.
 
 👉 Access the app at: [http://localhost:3000](http://localhost:3000)
+
+---
+
+## 🧩 Feature Flag System
+
+The feature-flag system ensures disabled features are **never loaded, rendered, or executed**.
+
+### How It Works
+
+1. **`npm run setup`** → prompts you to enable/disable features → saves to `features.json`
+2. **`src/config/features.ts`** → reads `features.json` as the single source of truth
+3. **`next.config.js`** → injects flags into `process.env` for Edge middleware
+4. **Middleware** → blocks routes for disabled features, conditionally uses Clerk auth
+5. **Modules** → check `isFeatureEnabled()` before executing any logic
+6. **Components** → use `<FeatureGate>` for conditional rendering
+
+### API
+
+#### `isFeatureEnabled(name)`
+```typescript
+import { isFeatureEnabled } from "@/config/features";
+
+if (isFeatureEnabled("billing")) {
+  // This code only runs when billing is enabled
+}
+```
+
+#### `<FeatureGate>` Component
+```tsx
+import { FeatureGate } from "@/components/feature-gate";
+
+// Only renders when billing is enabled
+<FeatureGate feature="billing">
+  <BillingDashboard />
+</FeatureGate>
+
+// With fallback
+<FeatureGate feature="cms" fallback={<p>CMS is not enabled</p>}>
+  <CMSEditor />
+</FeatureGate>
+```
+
+### What Happens When a Feature is Disabled
+
+| Layer | Behavior |
+|-------|----------|
+| **UI** | Components not rendered, auth buttons hidden |
+| **Routes** | API routes return 404, auth pages redirect to `/` |
+| **Modules** | Functions return early with error message |
+| **Imports** | Dynamic imports — disabled SDKs never loaded |
+| **Middleware** | Clerk not loaded when auth is off |
+
+### Changing Features
+
+```bash
+# Re-run setup to change features
+npm run setup
+
+# Or edit features.json directly
+{
+  "auth": true,
+  "email": true,
+  "billing": false,
+  "cms": false
+}
+
+# Restart dev server to apply changes
+npm run dev
+```
+
+> [!IMPORTANT]
+> After changing `features.json`, you must restart the dev server (`npm run dev`) for changes to take effect. The flags are read at server startup time.
 
 ---
 
@@ -71,129 +156,84 @@ npm run dev
 
 ```text
 /src
-  /app          # Next.js App Router (pages & layouts)
-  /components   # Shared React components
-  /modules      # Domain-specific modules
-    /auth       # Authentication logic & wrappers
-    /email      # Resend utility & templates
-    /ui         # UI components (shadcn/ui)
-    /billing    # Lago billing integration
-    /cms        # CMS integration (Strapi)
-  /lib          # Core utilities
-  /config       # Global configurations
+  /app              # Next.js App Router (pages & layouts)
+    /api             # API routes (feature-gated)
+    /dashboard       # Dashboard (auth-conditional)
+    /(auth)          # Auth pages (hidden when auth is off)
+  /components        # Shared React components
+    /ui              # shadcn/ui components
+    feature-gate.tsx # Conditional rendering component
+  /config            # Configuration
+    features.ts      # Feature flag source of truth
+  /modules           # Domain-specific modules (all feature-gated)
+    /billing         # Lago billing integration
+    /email           # Resend email integration
+    /cms             # Strapi CMS integration
+    /auth            # Authentication logic
+  /lib               # Core utilities (db, lago client)
+/scripts
+  setup.js           # Interactive feature setup
+  dev.js             # Smart dev server launcher
+/prisma
+  schema.prisma      # Database schema
 ```
 
 ---
 
 ## 🧬 Core Modules
 
+### 🎨 UI Components (shadcn/ui)
+> Pre-configured with Tailwind CSS v4 and standard Radix UI.
+
+The boilerplate includes a comprehensive set of premium, accessible UI components built with **shadcn/ui** and **Radix UI**, styled with Tailwind CSS v4.
+
+- **20+ pre-built components** available in `src/components/ui/` (Buttons, Inputs, Dialogs, Dropdowns, Forms, etc.)
+- **Responsive Sidebar** (`<Sidebar />`) with mobile sheet support and tooltips.
+- **Toast Notifications** pre-configured via `sonner` (use by adding `<Toaster />` to your root layout).
+- **Extensible**: Add more components anytime using the standard CLI: `npx shadcn@latest add [component-name]`
+
 ### 🔐 Authentication (Clerk)
-Provides a complete authentication solution out-of-the-box.
+> Enabled by default. Disable via `npm run setup` if not needed.
+
 - Protected routes (e.g., `/dashboard`)
-- Customizable sign-in/sign-up components
+- Sign in/up with modal UI
 - Secure session management
+- When disabled: all auth UI removed, routes publicly accessible
 
 ### 📧 Email (Resend)
-Easily send emails from anywhere in your app:
+> Enabled by default. Disable via `npm run setup` if not needed.
+
 ```typescript
-import { sendEmail } from '@/modules/email/resend';
+import { sendEmail } from "@/modules/email/resend";
 
 await sendEmail({
-  to: 'user@example.com',
-  subject: 'Welcome!',
-  html: '<p>Hello!</p>',
+  to: "user@example.com",
+  subject: "Welcome!",
+  html: "<p>Hello!</p>",
 });
 ```
 
-### 💳 Lago Billing
-Lago is included as a powerful optional module for billing and usage-based pricing.
-> [!TIP]
-> **Official Docs:** [Lago Self-Hosted Guide](https://doc.getlago.com/guide/lago-self-hosted/docker)
+### 💳 Billing (Lago)
+> Disabled by default. Enable via `npm run setup`.
 
-### 🐳 Option 1: Quick Setup (Recommended for testing)
-Ideal for getting started quickly with Docker.
-
-1. **Prerequisites**: Ensure Docker Desktop is installed and running.
-2. **Run Lago**:
-   ```bash
-   docker run -d --name lago -p 80:80 -p 3001:3000 getlago/lago:latest
-   ```
-3. **Access Lago**:
-   - **Frontend**: [http://localhost](http://localhost)
-   - **API**: [http://localhost:3001](http://localhost:3001)
-
-### 🐳 Option 2: Advanced Setup (Full Control)
-For a full installation with all services:
-
-1. **Clone & Setup**:
-   ```bash
-   git clone https://github.com/getlago/lago
-   cd lago
-   git fetch --tags
-   git checkout $(git describe --tags --abbrev=0)
-   ```
-2. **Environment Configuration**:
-   ```bash
-   echo "LAGO_RSA_PRIVATE_KEY=\"$(openssl genrsa 2048 | base64 | tr -d '\n')\"" >> .env
-   ```
-3. **Run Services**:
-   ```bash
-   docker compose up -d
-   ```
-4. **Access**:
-   - **Frontend**: [http://localhost](http://localhost)
-   - **API**: [http://localhost:3000](http://localhost:3000) (default)
-   - *Note: If Next.js uses 3000, update `API_PORT=3001` in Lago's `.env`.*
-
-### 🔑 Connecting to your Project
-1. Open [http://localhost](http://localhost) and create your organization.
-2. Go to **Developers** → **API Keys** and copy your key.
-3. Update your project's `.env`:
-   ```env
-   LAGO_URL=http://localhost:3001
-   LAGO_API_KEY=your_api_key_here
-   ```
-
-### 🧪 Test Billing
-Verify the integration via the test API route:
-[http://localhost:3000/api/test-billing](http://localhost:3000/api/test-billing)
-
----
-
-# 🧠 CMS (Strapi - Optional)
-
-This starter supports Strapi as an optional headless CMS.
-
-## Run Strapi (Docker)
-
+Usage-based billing with Lago. Run via Docker:
 ```bash
-docker-compose up
-Access:
-http://localhost:1337/admin
+docker compose up lago db redis
+```
 
-Setup
-Create admin account
-Create content types (e.g. posts)
-Enable public API access
-Connect with app
+Test the integration:
+- [http://localhost:3000/api/test-billing](http://localhost:3000/api/test-billing) (only works when enabled)
 
-Set:
+### 🧠 CMS (Strapi)
+> Disabled by default. Enable via `npm run setup`.
 
-NEXT_PUBLIC_STRAPI_URL=http://localhost:1337
+Headless CMS for content management:
+```bash
+docker compose up strapi
+```
 
-Use:
-
-- **Official Docs:** [Lago Self-Hosted Guide](https://doc.getlago.com/guide/lago-self-hosted/docker)
-- Run via Docker: `docker-compose up -d lago`
-
-### 🧠 Strapi CMS
-Headless CMS support for managing your content.
-- **Run via Docker:** `docker-compose up -d strapi`
-- **Access:** [http://localhost:1337/admin](http://localhost:1337/admin)
-- **Usage:**
 ```typescript
 import { fetchContent } from "@/modules/cms/strapi";
-
 const data = await fetchContent("posts");
 ```
 
@@ -201,34 +241,40 @@ const data = await fetchContent("posts");
 
 ## 🐳 Docker Deployment
 
-Run the full starter kit infrastructure (Lago, Strapi, Databases) using Docker Compose:
+Run the full infrastructure:
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
+
+Available services: `app`, `lago`, `strapi`, `db`, `redis` — all with health checks.
 
 ---
 
 ## 🛠️ Developer Tooling
 
-- `npm run check`: Linting and type-checking.
-- `npm run format:write`: Auto-format code with Prettier.
-- `npm run dev`: Starts dev server with outdated package checks.
-- `npm run setup`: Interactive feature selection.
+| Command | Description |
+|---------|-------------|
+| `npm run setup` | Interactive feature selection |
+| `npm run dev` | Smart dev server with update checks |
+| `npm run db:generate` | Regenerate Prisma client |
+| `npm run db:push` | Push schema to database |
+| `npm run db:migrate` | Create and apply migrations |
+| `npm run db:studio` | Visual database editor |
+| `npm run check` | Linting and type-checking |
+| `npm run format:write` | Auto-format with Prettier |
 
 ---
 
 ## 📚 Documentation
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Clerk Documentation](https://clerk.com/docs)
-- [Resend Documentation](https://resend.com/docs)
-- [shadcn/ui Components](https://ui.shadcn.com)
-- [Lago Documentation](https://doc.getlago.com)
-- [Strapi Documentation](https://docs.strapi.io)
+
+- [Next.js](https://nextjs.org/docs) · [Clerk](https://clerk.com/docs) · [Resend](https://resend.com/docs) · [shadcn/ui](https://ui.shadcn.com) · [Lago](https://doc.getlago.com) · [Strapi](https://docs.strapi.io) · [Prisma](https://www.prisma.io/docs)
 
 ---
 
 ## 🧠 Philosophy
+
 This starter kit is designed to be:
 - ✅ **Lightweight**: No unnecessary bloat or over-engineering.
-- ✅ **Modular**: Drop-in features as modules, not core dependencies.
+- ✅ **Modular**: Features are opt-in, not baked-in.
 - ✅ **Scalable**: Built on modern standards for easy growth.
+- ✅ **Production-ready**: Health checks, env validation, Docker multi-stage builds.

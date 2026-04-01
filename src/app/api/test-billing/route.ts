@@ -1,20 +1,31 @@
-import { createCustomer } from "@/modules/billing/lago";
 import { NextResponse } from "next/server";
+import { isFeatureEnabled } from "@/config/features";
 
 export async function GET() {
+  // Block if billing feature is disabled
+  if (!isFeatureEnabled("billing")) {
+    return NextResponse.json(
+      { error: "Billing feature is not enabled. Run `npm run setup` to enable it." },
+      { status: 404 }
+    );
+  }
+
   try {
-    // Using a dummy email to test the Docker connection
+    const { createCustomer } = await import("@/modules/billing/lago");
     const data = await createCustomer("test-user@example.com");
-    
-    return NextResponse.json({ 
-      message: "Connection to Lago successful!", 
-      lagoResponse: data 
+
+    return NextResponse.json({
+      message: "Connection to Lago successful!",
+      lagoResponse: data,
     });
   } catch (error: any) {
-  console.error("LAGO CONNECTION ERROR:", error.message); // Check your VS Code terminal!
-  return NextResponse.json({ 
-    message: "Failed to connect to Lago", 
-    error: error.message || "Unknown Error" 
-  }, { status: 500 });
-}
+    console.error("LAGO CONNECTION ERROR:", error.message);
+    return NextResponse.json(
+      {
+        message: "Failed to connect to Lago",
+        error: error.message || "Unknown Error",
+      },
+      { status: 500 }
+    );
+  }
 }
