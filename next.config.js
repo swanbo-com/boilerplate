@@ -4,7 +4,6 @@
  * Reads features.json at build time and injects feature flags into process.env
  * so they are available in Edge middleware (which cannot access the filesystem).
  */
-import "./src/env.ts";
 import fs from "fs";
 
 let featureFlags = { auth: true, billing: false, cms: false, email: true };

@@ -35,7 +35,7 @@ export default async function RootLayout({
 
   const inner = (
     <>
-      <header className="flex justify-between items-center p-4 h-16 max-w-7xl mx-auto w-full">
+      <header className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between p-4">
         <Link href="/" className="text-xl font-bold tracking-tight">
           SaaS<span className="text-indigo-600">Starter</span>
         </Link>
@@ -61,17 +61,14 @@ export default async function RootLayout({
 // ─── Auth UI (only imported when auth is enabled) ───────────────────────────
 
 async function wrapWithClerk(children: React.ReactNode) {
-  const {
-    ClerkProvider,
-  } = await import("@clerk/nextjs");
+  const { ClerkProvider } = await import("@clerk/nextjs");
 
   return <ClerkProvider>{children}</ClerkProvider>;
 }
 
 async function AuthButtons() {
-  const { Show, SignInButton, SignUpButton, UserButton } = await import(
-    "@clerk/nextjs"
-  );
+  const { Show, SignInButton, SignUpButton, UserButton } =
+    await import("@clerk/nextjs");
 
   return (
     <>
@@ -80,13 +77,11 @@ async function AuthButtons() {
           <Button variant="ghost">Sign In</Button>
         </SignInButton>
         <SignUpButton mode="modal">
-          <Button className="bg-indigo-600 hover:bg-indigo-700">
-            Sign Up
-          </Button>
+          <Button className="bg-indigo-600 hover:bg-indigo-700">Sign Up</Button>
         </SignUpButton>
       </Show>
       <Show when="signed-in">
-        <Link href="/dashboard" className="text-sm font-medium mr-4">
+        <Link href="/dashboard" className="mr-4 text-sm font-medium">
           Dashboard
         </Link>
         <UserButton />
