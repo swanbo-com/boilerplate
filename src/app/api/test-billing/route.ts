@@ -18,12 +18,13 @@ export async function GET() {
       message: "Connection to Lago successful!",
       lagoResponse: data,
     });
-  } catch (error: any) {
-    console.error("LAGO CONNECTION ERROR:", error.message);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown Error";
+    console.error("LAGO CONNECTION ERROR:", message);
     return NextResponse.json(
       {
         message: "Failed to connect to Lago",
-        error: error.message || "Unknown Error",
+        error: message,
       },
       { status: 500 }
     );

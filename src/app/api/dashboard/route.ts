@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { env } from "@/env";
 
 export type DashboardData = {
   metrics: {
@@ -54,7 +55,7 @@ export async function GET(): Promise<NextResponse<DashboardData>> {
       },
       {
         label: "Environment",
-        value: process.env.NODE_ENV ?? "unknown",
+        value: env.NODE_ENV ?? "unknown",
         change: "current mode",
       },
     ],

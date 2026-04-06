@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { isFeatureEnabled } from "@/config/features";
+import { env } from "@/env";
 
 /**
  * Dashboard page — conditionally uses auth when enabled.
@@ -48,7 +49,7 @@ async function getDashboardData() {
       },
       {
         label: "Environment",
-        value: process.env.NODE_ENV ?? "unknown",
+        value: env.NODE_ENV ?? "unknown",
         change: "current mode",
       },
     ],

@@ -14,19 +14,19 @@ A lightweight, production-ready SaaS boilerplate built with **Next.js 16**, **Ty
 
 Every dependency was chosen for a specific reason — no filler.
 
-| Technology | Why |
-|---|---|
-| **Next.js 16 (App Router)** | Server Components by default reduce client JS. App Router enables nested layouts, streaming, and co-located API routes. Turbopack makes dev fast. |
-| **React 19** | Server Components, Actions, `use()` hook — the latest primitives for building with less client-side JS. |
-| **TypeScript (strict mode)** | Catches bugs at compile time. `noUncheckedIndexAccess` prevents common undefined errors. |
-| **Tailwind CSS v4** | Utility-first CSS with zero runtime. v4 uses native CSS layers and `@theme` directive — faster builds, smaller output. |
-| **shadcn/ui + Radix UI** | Unstyled, accessible primitives (Radix) with copy-paste components (shadcn). You own the code — no dependency lock-in. |
-| **Prisma** | Type-safe database queries generated from your schema. Auto-complete in your editor, migrations, and a visual studio. |
-| **Zod + @t3-oss/env** | Environment variables validated at startup with TypeScript types — not at runtime when something breaks. |
-| **Clerk** | Drop-in auth with session management, social logins, and protected routes. No custom auth code to maintain. |
-| **Resend** | Developer-first email API. Simple SDK, React email support, good deliverability. |
-| **Lago** | Open-source, usage-based billing. Self-hostable via Docker — no vendor lock-in for metering. |
-| **Strapi** | Open-source headless CMS. Self-hostable, REST & GraphQL APIs, admin panel included. |
+| Technology                   | Why                                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Next.js 16 (App Router)**  | Server Components by default reduce client JS. App Router enables nested layouts, streaming, and co-located API routes. Turbopack makes dev fast. |
+| **React 19**                 | Server Components, Actions, `use()` hook — the latest primitives for building with less client-side JS.                                           |
+| **TypeScript (strict mode)** | Catches bugs at compile time. `noUncheckedIndexAccess` prevents common undefined errors.                                                          |
+| **Tailwind CSS v4**          | Utility-first CSS with zero runtime. v4 uses native CSS layers and `@theme` directive — faster builds, smaller output.                            |
+| **shadcn/ui + Radix UI**     | Unstyled, accessible primitives (Radix) with copy-paste components (shadcn). You own the code — no dependency lock-in.                            |
+| **Prisma**                   | Type-safe database queries generated from your schema. Auto-complete in your editor, migrations, and a visual studio.                             |
+| **Zod + @t3-oss/env**        | Environment variables validated at startup with TypeScript types — not at runtime when something breaks.                                          |
+| **Clerk**                    | Drop-in auth with session management, social logins, and protected routes. No custom auth code to maintain.                                       |
+| **Resend**                   | Developer-first email API. Simple SDK, React email support, good deliverability.                                                                  |
+| **Lago**                     | Open-source, usage-based billing. Self-hostable via Docker — no vendor lock-in for metering.                                                      |
+| **Strapi**                   | Open-source headless CMS. Self-hostable, REST & GraphQL APIs, admin panel included.                                                               |
 
 ---
 
@@ -44,12 +44,12 @@ Every dependency was chosen for a specific reason — no filler.
 
 Toggle via `npm run setup` — disabled modules have zero runtime cost.
 
-| Module | Provider | Default | What It Does |
-|---|---|---|---|
-| Authentication | [Clerk](https://clerk.com/) | Enabled | Protected routes, sign-in/up modals, session management |
-| Email | [Resend](https://resend.com/) | Enabled | Transactional email sending with simple API |
-| Billing | [Lago](https://getlago.com/) | Disabled | Usage-based metering and invoicing (self-hosted) |
-| CMS | [Strapi](https://strapi.io/) | Disabled | Headless content management with admin UI |
+| Module         | Provider                      | Default  | What It Does                                            |
+| -------------- | ----------------------------- | -------- | ------------------------------------------------------- |
+| Authentication | [Clerk](https://clerk.com/)   | Enabled  | Protected routes, sign-in/up modals, session management |
+| Email          | [Resend](https://resend.com/) | Enabled  | Transactional email sending with simple API             |
+| Billing        | [Lago](https://getlago.com/)  | Disabled | Usage-based metering and invoicing (self-hosted)        |
+| CMS            | [Strapi](https://strapi.io/)  | Disabled | Headless content management with admin UI               |
 
 ---
 
@@ -79,12 +79,12 @@ cp .env.example .env
 
 Only fill in keys for features you enabled:
 
-| Feature | Required Variables |
-|---|---|
-| Auth | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` |
-| Email | `RESEND_API_KEY`, `EMAIL_FROM` |
-| Billing | `LAGO_API_KEY`, `LAGO_URL` |
-| CMS | `NEXT_PUBLIC_STRAPI_URL` |
+| Feature | Required Variables                                      |
+| ------- | ------------------------------------------------------- |
+| Auth    | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` |
+| Email   | `RESEND_API_KEY`, `EMAIL_FROM`                          |
+| Billing | `LAGO_API_KEY`, `LAGO_URL`                              |
+| CMS     | `NEXT_PUBLIC_STRAPI_URL`                                |
 
 All variables are optional — the app starts without them and logs warnings for missing keys.
 
@@ -194,18 +194,18 @@ import { FeatureGate } from "@/components/feature-gate";
 
 <FeatureGate feature="billing" fallback={<p>Billing is not enabled</p>}>
   <BillingDashboard />
-</FeatureGate>
+</FeatureGate>;
 ```
 
 ### What happens when a feature is disabled
 
-| Layer | Behavior |
-|---|---|
-| **Bundle** | SDK never imported (dynamic imports) |
-| **Middleware** | Routes return 404 |
-| **UI** | Components not rendered, nav items hidden |
-| **Modules** | Functions return early with warning |
-| **Auth pages** | `/sign-in`, `/sign-up` redirect to `/` |
+| Layer          | Behavior                                  |
+| -------------- | ----------------------------------------- |
+| **Bundle**     | SDK never imported (dynamic imports)      |
+| **Middleware** | Routes return 404                         |
+| **UI**         | Components not rendered, nav items hidden |
+| **Modules**    | Functions return early with warning       |
+| **Auth pages** | `/sign-in`, `/sign-up` redirect to `/`    |
 
 ### Changing features
 
@@ -223,13 +223,13 @@ npm run dev
 
 26 pre-built components from shadcn/ui, all in `src/components/ui/`:
 
-| Category | Components |
-|---|---|
-| **Forms** | Button (6 variants, 4 sizes), Input, Textarea, Label, Checkbox, Switch, Select, Form (React Hook Form integration) |
-| **Layout** | Card, Sidebar (responsive + mobile sheet), Tabs, Separator, ScrollArea |
-| **Overlays** | Dialog, Sheet, DropdownMenu, Popover, Tooltip, Command (palette) |
-| **Data** | Table, Progress, Badge, Avatar, Skeleton |
-| **Feedback** | Alert, Sonner (toast notifications) |
+| Category     | Components                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| **Forms**    | Button (6 variants, 4 sizes), Input, Textarea, Label, Checkbox, Switch, Select, Form (React Hook Form integration) |
+| **Layout**   | Card, Sidebar (responsive + mobile sheet), Tabs, Separator, ScrollArea                                             |
+| **Overlays** | Dialog, Sheet, DropdownMenu, Popover, Tooltip, Command (palette)                                                   |
+| **Data**     | Table, Progress, Badge, Avatar, Skeleton                                                                           |
+| **Feedback** | Alert, Sonner (toast notifications)                                                                                |
 
 ### Adding more components
 
@@ -307,12 +307,12 @@ Extend it with your domain models — posts, subscriptions, orders, etc.
 
 ### Commands
 
-| Command | What it does |
-|---|---|
-| `npm run db:generate` | Regenerates the Prisma client after schema changes |
-| `npm run db:push` | Pushes schema to database (no migration history — good for prototyping) |
-| `npm run db:migrate` | Creates a migration file and applies it (use for production) |
-| `npm run db:studio` | Opens Prisma Studio — visual database editor at localhost:5555 |
+| Command               | What it does                                                            |
+| --------------------- | ----------------------------------------------------------------------- |
+| `npm run db:generate` | Regenerates the Prisma client after schema changes                      |
+| `npm run db:push`     | Pushes schema to database (no migration history — good for prototyping) |
+| `npm run db:migrate`  | Creates a migration file and applies it (use for production)            |
+| `npm run db:studio`   | Opens Prisma Studio — visual database editor at localhost:5555          |
 
 ### Connection handling
 
@@ -322,12 +322,12 @@ The app starts even without `DATABASE_URL` set. `isDbReachable()` checks connect
 
 ## API Routes
 
-| Endpoint | Method | Feature Gate | Purpose |
-|---|---|---|---|
-| `/api/health` | GET | None (always on) | Health check — returns `{ status: "ok" }` |
-| `/api/dashboard` | GET | Auth (if enabled) | Dashboard metrics and recent user activity |
-| `/api/test-email` | POST | Email | Send a test email via Resend |
-| `/api/test-billing` | GET | Billing | Test Lago connection |
+| Endpoint            | Method | Feature Gate      | Purpose                                    |
+| ------------------- | ------ | ----------------- | ------------------------------------------ |
+| `/api/health`       | GET    | None (always on)  | Health check — returns `{ status: "ok" }`  |
+| `/api/dashboard`    | GET    | Auth (if enabled) | Dashboard metrics and recent user activity |
+| `/api/test-email`   | POST   | Email             | Send a test email via Resend               |
+| `/api/test-billing` | GET    | Billing           | Test Lago connection                       |
 
 ---
 
@@ -350,12 +350,12 @@ docker compose up strapi          # CMS only
 
 ### Services in docker-compose
 
-| Service | Port | Purpose |
-|---|---|---|
-| `lago` | 3001 | Billing API |
-| `strapi` | 1337 | CMS admin + API |
-| `db` | 5432 | PostgreSQL (for Lago) |
-| `redis` | 6379 | Cache (for Lago) |
+| Service  | Port | Purpose               |
+| -------- | ---- | --------------------- |
+| `lago`   | 3001 | Billing API           |
+| `strapi` | 1337 | CMS admin + API       |
+| `db`     | 5432 | PostgreSQL (for Lago) |
+| `redis`  | 6379 | Cache (for Lago)      |
 
 ### Health checks
 
@@ -363,25 +363,35 @@ All services have health checks configured. The app's `/api/health` endpoint is 
 
 ---
 
+## Production Deployment
+
+Deployment infrastructure lives in a separate repo: [swanbo-com/deployment](https://github.com/swanbo-com/deployment)
+
+Pull it, copy the required files into your project, configure GitHub Secrets, and push to deploy.
+
+See the **[Deployment Guide](docs/DEPLOYMENT.md)** for step-by-step instructions.
+
+---
+
 ## Scripts Reference
 
-| Command | Description |
-|---|---|
-| `npm run setup` | Interactive feature selection — writes `features.json` |
-| `npm run dev` | Smart dev server (update checks + Turbopack) |
-| `npm run build` | Production build |
-| `npm run start` | Start production server |
-| `npm run preview` | Build + start (test production locally) |
-| `npm run check` | Run ESLint + TypeScript type check |
-| `npm run lint` | ESLint only |
-| `npm run lint:fix` | ESLint with auto-fix |
-| `npm run typecheck` | TypeScript check only |
-| `npm run format:check` | Check Prettier formatting |
-| `npm run format:write` | Auto-format all files |
-| `npm run db:generate` | Regenerate Prisma client |
-| `npm run db:push` | Push schema to database |
-| `npm run db:migrate` | Create and apply migration |
-| `npm run db:studio` | Open Prisma Studio |
+| Command                | Description                                            |
+| ---------------------- | ------------------------------------------------------ |
+| `npm run setup`        | Interactive feature selection — writes `features.json` |
+| `npm run dev`          | Smart dev server (update checks + Turbopack)           |
+| `npm run build`        | Production build                                       |
+| `npm run start`        | Start production server                                |
+| `npm run preview`      | Build + start (test production locally)                |
+| `npm run check`        | Run ESLint + TypeScript type check                     |
+| `npm run lint`         | ESLint only                                            |
+| `npm run lint:fix`     | ESLint with auto-fix                                   |
+| `npm run typecheck`    | TypeScript check only                                  |
+| `npm run format:check` | Check Prettier formatting                              |
+| `npm run format:write` | Auto-format all files                                  |
+| `npm run db:generate`  | Regenerate Prisma client                               |
+| `npm run db:push`      | Push schema to database                                |
+| `npm run db:migrate`   | Create and apply migration                             |
+| `npm run db:studio`    | Open Prisma Studio                                     |
 
 ---
 
@@ -391,25 +401,25 @@ All variables are defined and validated in `src/env.ts`.
 
 ### Server-only
 
-| Variable | Required | Used by |
-|---|---|---|
-| `DATABASE_URL` | No | Prisma — PostgreSQL connection string |
-| `CLERK_SECRET_KEY` | When auth on | Clerk backend authentication |
-| `LAGO_API_KEY` | When billing on | Lago API authentication |
-| `LAGO_URL` | When billing on | Lago API base URL |
-| `RESEND_API_KEY` | When email on | Resend email sending |
-| `EMAIL_FROM` | When email on | Sender address for emails |
-| `NODE_ENV` | No | `development` / `test` / `production` |
+| Variable           | Required        | Used by                               |
+| ------------------ | --------------- | ------------------------------------- |
+| `DATABASE_URL`     | No              | Prisma — PostgreSQL connection string |
+| `CLERK_SECRET_KEY` | When auth on    | Clerk backend authentication          |
+| `LAGO_API_KEY`     | When billing on | Lago API authentication               |
+| `LAGO_URL`         | When billing on | Lago API base URL                     |
+| `RESEND_API_KEY`   | When email on   | Resend email sending                  |
+| `EMAIL_FROM`       | When email on   | Sender address for emails             |
+| `NODE_ENV`         | No              | `development` / `test` / `production` |
 
 ### Public (exposed to browser)
 
-| Variable | Required | Used by |
-|---|---|---|
-| `NEXT_PUBLIC_APP_URL` | No | Base URL for the application |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | When auth on | Clerk frontend SDK |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | When auth on | Sign-in page path |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | When auth on | Sign-up page path |
-| `NEXT_PUBLIC_STRAPI_URL` | When CMS on | Strapi API endpoint |
+| Variable                            | Required     | Used by                      |
+| ----------------------------------- | ------------ | ---------------------------- |
+| `NEXT_PUBLIC_APP_URL`               | No           | Base URL for the application |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | When auth on | Clerk frontend SDK           |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL`     | When auth on | Sign-in page path            |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_URL`     | When auth on | Sign-up page path            |
+| `NEXT_PUBLIC_STRAPI_URL`            | When CMS on  | Strapi API endpoint          |
 
 ---
 
@@ -443,39 +453,47 @@ Create `src/app/your-page/page.tsx`. All pages are Server Components by default 
 
 ### Runtime (what ships to production)
 
-| Package | Purpose |
-|---|---|
-| `next`, `react`, `react-dom` | Core framework |
-| `@clerk/nextjs` | Authentication (feature-gated) |
-| `resend` | Email API (feature-gated) |
-| `lago-javascript-client` | Billing SDK (feature-gated) |
-| `@prisma/client` | Database ORM |
-| `@t3-oss/env-nextjs` | Env validation |
-| `zod` | Schema validation |
-| `@radix-ui/*` (11 packages) | Accessible UI primitives |
-| `class-variance-authority` | Component variant system |
-| `clsx` + `tailwind-merge` | Class name utilities |
-| `lucide-react` | Icon library (580+ icons) |
-| `react-hook-form` + `@hookform/resolvers` | Form state + validation |
-| `cmdk` | Command palette |
-| `sonner` | Toast notifications |
-| `tw-animate-css` | CSS animations for Tailwind |
-| `shadcn` | Component CLI |
+| Package                                   | Purpose                        |
+| ----------------------------------------- | ------------------------------ |
+| `next`, `react`, `react-dom`              | Core framework                 |
+| `@clerk/nextjs`                           | Authentication (feature-gated) |
+| `resend`                                  | Email API (feature-gated)      |
+| `lago-javascript-client`                  | Billing SDK (feature-gated)    |
+| `@prisma/client`                          | Database ORM                   |
+| `@t3-oss/env-nextjs`                      | Env validation                 |
+| `zod`                                     | Schema validation              |
+| `@radix-ui/*` (11 packages)               | Accessible UI primitives       |
+| `class-variance-authority`                | Component variant system       |
+| `clsx` + `tailwind-merge`                 | Class name utilities           |
+| `lucide-react`                            | Icon library (580+ icons)      |
+| `react-hook-form` + `@hookform/resolvers` | Form state + validation        |
+| `cmdk`                                    | Command palette                |
+| `sonner`                                  | Toast notifications            |
+| `tw-animate-css`                          | CSS animations for Tailwind    |
+| `shadcn`                                  | Component CLI                  |
 
 ### Development only
 
-| Package | Purpose |
-|---|---|
-| `typescript` + `typescript-eslint` | Type safety + lint rules |
-| `eslint` + `eslint-config-next` | Code linting |
+| Package                                    | Purpose                             |
+| ------------------------------------------ | ----------------------------------- |
+| `typescript` + `typescript-eslint`         | Type safety + lint rules            |
+| `eslint` + `eslint-config-next`            | Code linting                        |
 | `prettier` + `prettier-plugin-tailwindcss` | Formatting + Tailwind class sorting |
-| `tailwindcss` + `@tailwindcss/postcss` | CSS framework |
-| `prisma` | ORM CLI + migration tools |
-| `npm-check-updates` | Dependency update checker |
+| `tailwindcss` + `@tailwindcss/postcss`     | CSS framework                       |
+| `prisma`                                   | ORM CLI + migration tools           |
+| `npm-check-updates`                        | Dependency update checker           |
 
 ---
 
-## External Documentation
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [Technical Guide](docs/GUIDE.md) | Architecture deep-dive, request lifecycle, module patterns, adding new features |
+| [Deployment Guide](docs/DEPLOYMENT.md) | Server setup, CI/CD pipeline, blue/green deploys, rollback, troubleshooting |
+| [Contributing](CONTRIBUTING.md) | How to run locally, code style, PR process |
+
+### External References
 
 - [Next.js](https://nextjs.org/docs) | [React](https://react.dev/) | [TypeScript](https://www.typescriptlang.org/docs/)
 - [Tailwind CSS v4](https://tailwindcss.com/docs) | [shadcn/ui](https://ui.shadcn.com/) | [Radix UI](https://www.radix-ui.com/)

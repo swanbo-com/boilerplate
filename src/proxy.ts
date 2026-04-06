@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextFetchEvent, NextResponse, type NextRequest } from "next/server";
 
 /**
  * Feature-aware middleware.
@@ -11,7 +11,6 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const AUTH_ENABLED = process.env.FEATURE_AUTH === "true";
 const BILLING_ENABLED = process.env.FEATURE_BILLING === "true";
-const CMS_ENABLED = process.env.FEATURE_CMS === "true";
 const EMAIL_ENABLED = process.env.FEATURE_EMAIL === "true";
 
 // Routes that are always public regardless of auth
@@ -92,7 +91,7 @@ async function authMiddleware(req: NextRequest) {
   return clerkMiddleware(async (auth, request) => {
     if (isPublicRoute(request.nextUrl.pathname)) return;
     if (isProtectedRoute(request)) await auth.protect();
-  })(req, {} as any);
+  })(req, {} as NextFetchEvent);
 }
 
 // ─── Export ─────────────────────────────────────────────────────────────────
